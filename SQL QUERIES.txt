@@ -1,0 +1,116 @@
+SQL QUERIES
+
+-- Total Business Overview --
+SELECT 
+    COUNT(OrderID)            AS Total_Orders,
+    ROUND(SUM(TotalPrice),2)  AS Total_Revenue,
+    ROUND(AVG(TotalPrice),2)  AS Avg_Order_Value,
+    ROUND(MIN(TotalPrice),2)  AS Min_Order_Value,
+    ROUND(MAX(TotalPrice),2)  AS Max_Order_Value,
+    COUNT(DISTINCT CustomerID) AS Unique_Customers
+FROM orders;
+
+-- Query 2 — Revenue By Order Status
+-- Business Question: How much revenue are we losing to cancellations and returns?
+SELECT 
+    OrderStatus,
+    COUNT(OrderID)                                    AS Order_Count,
+    ROUND(SUM(TotalPrice),2)                          AS Total_Revenue,
+    ROUND(AVG(TotalPrice),2)                          AS Avg_Order_Value,
+    ROUND(SUM(TotalPrice) / 
+        (SELECT SUM(TotalPrice) FROM orders) * 100,2) AS Revenue_Share_Pct
+FROM orders
+GROUP BY OrderStatus
+ORDER BY Total_Revenue DESC;
+
+-- Query 3 — Product Performance
+-- Business Question: Which products generate the most revenue and which have the worst cancellation rates?
+SELECT 
+    Product,
+    COUNT(OrderID)                                              AS Total_Orders,
+    ROUND(SUM(TotalPrice),2)                                    AS Total_Revenue,
+    ROUND(AVG(UnitPrice),2)                                     AS Avg_Unit_Price,
+    SUM(CASE WHEN OrderStatus = 'Cancelled' THEN 1 ELSE 0 END)  AS Cancelled_Orders,
+    SUM(CASE WHEN OrderStatus = 'Returned'  THEN 1 ELSE 0 END)  AS Returned_Orders,
+    SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END)  AS Delivered_Orders,
+    ROUND(SUM(CASE WHEN OrderStatus = 'Cancelled' THEN 1 ELSE 0 END) 
+        / COUNT(OrderID) * 100, 2)                              AS Cancel_Rate_Pct
+FROM orders
+GROUP BY Product
+ORDER BY Total_Revenue DESC;
+
+
+-- Query 4 — Referral Source Performance
+-- Business Question: Which marketing channel brings the best quality customers?
+SELECT 
+    ReferralSource,
+    COUNT(OrderID)                                                AS Total_Orders,
+    ROUND(SUM(TotalPrice),2)                                      AS Total_Revenue,
+    ROUND(AVG(TotalPrice),2)                                      AS Avg_Order_Value,
+    SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END)    AS Delivered_Orders,
+    ROUND(SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END)
+        / COUNT(OrderID) * 100, 2)                                AS Delivery_Rate_Pct
+FROM orders
+GROUP BY ReferralSource
+ORDER BY Delivery_Rate_Pct DESC;
+
+
+-- Query 5 — Year Over Year Trend
+-- Business Question: Is our business growing or declining?
+SELECT 
+    YEAR(Date)                                                     AS Year,
+    COUNT(OrderID)                                                 AS Total_Orders,
+    ROUND(SUM(TotalPrice),2)                                       AS Total_Revenue,
+    SUM(CASE WHEN OrderStatus = 'Delivered'  THEN 1 ELSE 0 END)   AS Delivered,
+    SUM(CASE WHEN OrderStatus = 'Cancelled'  THEN 1 ELSE 0 END)   AS Cancelled,
+    ROUND(SUM(CASE WHEN OrderStatus = 'Cancelled' THEN 1 ELSE 0 END)
+        / COUNT(OrderID) * 100, 2)                                 AS Cancel_Rate_Pct
+FROM orders
+GROUP BY YEAR(Date)
+ORDER BY Year;
+
+
+-- Query 6 — Coupon Code Impact
+-- Business Question: Are our discount codes helping or hurting the business?
+SELECT 
+    COALESCE(CouponCode, 'No Coupon')                              AS Coupon,
+    COUNT(OrderID)                                                 AS Total_Orders,
+    ROUND(SUM(TotalPrice),2)                                       AS Total_Revenue,
+    ROUND(AVG(TotalPrice),2)                                       AS Avg_Order_Value,
+    SUM(CASE WHEN OrderStatus = 'Cancelled' THEN 1 ELSE 0 END)    AS Cancelled_Orders,
+    ROUND(SUM(CASE WHEN OrderStatus = 'Cancelled' THEN 1 ELSE 0 END)
+        / COUNT(OrderID) * 100, 2)                                 AS Cancel_Rate_Pct
+FROM orders
+GROUP BY CouponCode
+ORDER BY Total_Revenue DESC;
+
+
+-- Query 7 — Payment Method Analysis
+-- Business Question: Which payment methods lead to the most successful orders?
+SELECT 
+    PaymentMethod,
+    COUNT(OrderID)                                                AS Total_Orders,
+    ROUND(SUM(TotalPrice),2)                                      AS Total_Revenue,
+    SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END)   AS Delivered_Orders,
+    ROUND(SUM(CASE WHEN OrderStatus = 'Delivered' THEN 1 ELSE 0 END)
+        / COUNT(OrderID) * 100, 2)                                AS Delivery_Rate_Pct
+FROM orders
+GROUP BY PaymentMethod
+ORDER BY Delivery_Rate_Pct DESC;
+
+
+-- Query 8 — High Value Lost Orders
+-- Business Question: Which high value orders were cancelled or returned — and how much did that cost us?
+SELECT 
+    OrderID,
+    Date,
+    Product,
+    Quantity,
+    ROUND(TotalPrice,2)   AS Order_Value,
+    OrderStatus,
+    PaymentMethod,
+    ReferralSource
+FROM orders
+WHERE OrderStatus IN ('Cancelled', 'Returned')
+    AND TotalPrice > 3330.41
+ORDER BY TotalPrice DESC;

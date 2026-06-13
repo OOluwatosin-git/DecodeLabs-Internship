@@ -1,0 +1,8 @@
+Product,Total_Orders,Total_Revenue,Avg_Unit_Price,Cancelled_Orders,Returned_Orders,Delivered_Orders,Cancel_Rate_Pct
+Chair,178,195620.11,355.66,45,28,33,25.28
+Printer,181,195612.61,351.71,35,38,29,19.34
+Laptop,173,192126.56,357.71,35,39,40,20.23
+Tablet,179,186568.95,367.68,34,43,28,18.99
+Monitor,163,175651.41,358.66,35,36,31,21.47
+Desk,170,167459.93,329.61,35,32,32,20.59
+Phone,156,151722.39,375.22,31,31,38,19.87

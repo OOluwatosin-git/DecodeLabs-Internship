@@ -1,0 +1,6 @@
+OrderStatus,Order_Count,Total_Revenue,Avg_Order_Value,Revenue_Share_Pct
+Cancelled,250,276396.21,1105.58,21.85
+Pending,237,256328.15,1081.55,20.27
+Shipped,235,246159.58,1047.49,19.46
+Returned,247,243277.70,984.93,19.24
+Delivered,231,242600.32,1050.22,19.18
